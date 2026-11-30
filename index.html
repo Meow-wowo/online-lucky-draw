@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校園活動獎項抽獎系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        macaron: {
+                            bg: '#FAF8F5',        // 溫暖奶油白背景
+                            card: '#FFFFFF',      // 純白卡片
+                            pink: '#FFD6E0',      // 馬卡龍粉紅
+                            pinkDark: '#F497B6',  // 深粉紅點綴
+                            mint: '#C1FBA4',      // 馬卡龍薄荷綠
+                            mintSoft: '#E2F8D9',  // 淺薄荷綠底色
+                            mintDark: '#52B788',  // 薄荷深綠按鈕/文字
+                            yellow: '#FFF3B0',    // 馬卡龍奶油黃
+                            yellowDark: '#E09F3E',// 奶油深黃點綴
+                            purple: '#E2D1F9',    // 馬卡龍淡紫
+                            purpleDark: '#9D4EDD',// 淡紫深色點綴
+                            blue: '#D0E8FF',      // 馬卡龍寶寶藍
+                            blueDark: '#4EA8DE',  // 寶寶藍深色
+                            text: '#334155',      // 高對比深灰藍文字
+                            muted: '#64748B'      // 次要文字
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自定義捲軸樣式，維持柔和視覺 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        
+        /* 簡潔柔和的進場過渡動畫 */
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-result-item {
+            animation: fadeSlideIn 0.25s ease-out forwards;
+        }
+
+        /* 療癒系輕柔漂浮微動畫（不干擾視線） */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float-slow {
+            animation: gentleFloat 3.5s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: gentleFloat 4.2s ease-in-out 1.2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-macaron-bg text-macaron-text min-h-screen md:h-screen md:overflow-hidden flex flex-col antialiased selection:bg-macaron-pink selection:text-macaron-text relative overflow-x-hidden">
+
+    <!-- 背景角落柔和馬卡龍雲朵與小星星點綴（極淡不干擾閱讀） -->
+    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-60">
+        <!-- 左上角小雲朵 -->
+        <svg class="w-36 h-20 text-sky-100/80 absolute -top-2 left-6 animate-float-slow" viewBox="0 0 140 80" fill="currentColor">
+            <path d="M35 65h70a22 22 0 0 0 4-43.6A28 28 0 0 0 55 15a24 24 0 0 0-22 18A18 18 0 0 0 35 65z"/>
+        </svg>
+        <!-- 右下角蜜桃粉小雲朵 -->
+        <svg class="w-44 h-24 text-pink-100/70 absolute bottom-4 right-8 animate-float-delayed" viewBox="0 0 140 80" fill="currentColor">
+            <path d="M35 65h70a22 22 0 0 0 4-43.6A28 28 0 0 0 55 15a24 24 0 0 0-22 18A18 18 0 0 0 35 65z"/>
+        </svg>
+    </div>
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-pink-100/90 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2">
+            <!-- 標題與療癒小動物 Logo（戴皇冠奶油小熊 + 領結蜜桃小貓） -->
+            <div class="flex items-center gap-3">
+                <div class="relative flex items-center -space-x-2 shrink-0">
+                    <!-- 戴小皇冠的奶油小熊 SVG -->
+                    <svg class="w-11 h-11 drop-shadow-2xs animate-float-slow" viewBox="0 0 64 64" fill="none">
+                        <!-- 小皇冠 -->
+                        <path d="M23 14L26 7L32 12L38 7L41 14H23Z" fill="#FDE047" stroke="#EAB308" stroke-width="1.5" stroke-linejoin="round"/>
+                        <circle cx="26" cy="6.5" r="1.5" fill="#F472B6"/>
+                        <circle cx="32" cy="11" r="1.5" fill="#60A5FA"/>
+                        <circle cx="38" cy="6.5" r="1.5" fill="#F472B6"/>
+                        <!-- 熊耳朵 -->
+                        <circle cx="17" cy="22" r="7" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+                        <circle cx="17" cy="22" r="3.5" fill="#FDBA74"/>
+                        <circle cx="47" cy="22" r="7" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+                        <circle cx="47" cy="22" r="3.5" fill="#FDBA74"/>
+                        <!-- 熊臉 -->
+                        <ellipse cx="32" cy="36" rx="19" ry="17" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+                        <!-- 腮紅 -->
+                        <ellipse cx="20" cy="39" rx="3.5" ry="2" fill="#FDA4AF" opacity="0.7"/>
+                        <ellipse cx="44" cy="39" rx="3.5" ry="2" fill="#FDA4AF" opacity="0.7"/>
+                        <!-- 眼睛 -->
+                        <circle cx="25" cy="34" r="2.2" fill="#451A03"/>
+                        <circle cx="25.7" cy="33.3" r="0.7" fill="#FFFFFF"/>
+                        <circle cx="39" cy="34" r="2.2" fill="#451A03"/>
+                        <circle cx="39.7" cy="33.3" r="0.7" fill="#FFFFFF"/>
+                        <!-- 鼻子嘴巴區 -->
+                        <ellipse cx="32" cy="40" rx="5.5" ry="4.2" fill="#FFFFFF"/>
+                        <ellipse cx="32" cy="38.5" rx="2.2" ry="1.5" fill="#78350F"/>
+                        <path d="M29.5 41.5Q32 43.5 34.5 41.5" stroke="#78350F" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+
+                    <!-- 打小領結的蜜桃小貓 SVG（桌面版顯示） -->
+                    <svg class="w-10 h-10 hidden sm:block drop-shadow-2xs animate-float-delayed" viewBox="0 0 64 64" fill="none">
+                        <!-- 貓耳朵 -->
+                        <path d="M16 26L14 11L27 19Z" fill="#FFE4E6" stroke="#F43F5E" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M18 23L16.5 14.5L24.5 19.5Z" fill="#FDA4AF"/>
+                        <path d="M48 26L50 11L37 19Z" fill="#FFE4E6" stroke="#F43F5E" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M46 23L47.5 14.5L39.5 19.5Z" fill="#FDA4AF"/>
+                        <!-- 貓臉 -->
+                        <ellipse cx="32" cy="36" rx="18" ry="16" fill="#FFF1F2" stroke="#F43F5E" stroke-width="1.8"/>
+                        <!-- 腮紅 -->
+                        <ellipse cx="20" cy="39" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
+                        <ellipse cx="44" cy="39" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
+                        <!-- 微笑彎彎眼 -->
+                        <path d="M22.5 34.5Q25 31.5 27.5 34.5" stroke="#881337" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M36.5 34.5Q39 31.5 41.5 34.5" stroke="#881337" stroke-width="2" stroke-linecap="round"/>
+                        <!-- 貓咪小嘴與鬍鬚 -->
+                        <path d="M29 39.5Q30.5 41.5 32 39.5Q33.5 41.5 35 39.5" stroke="#881337" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M11 35H16M11 39H16M48 35H53M48 39H53" stroke="#FB7185" stroke-width="1.3" stroke-linecap="round"/>
+                        <!-- 小領結 -->
+                        <path d="M26 52L32 55L26 58V52Z" fill="#A7F3D0" stroke="#10B981" stroke-width="1.3" stroke-linejoin="round"/>
+                        <path d="M38 52L32 55L38 58V52Z" fill="#A7F3D0" stroke="#10B981" stroke-width="1.3" stroke-linejoin="round"/>
+                        <circle cx="32" cy="55" r="2" fill="#34D399"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">校園活動獎項抽獎系統</h1>
+                        <!-- 閃亮小星星裝飾 -->
+                        <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                        </svg>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:flex items-center gap-1.5">
+                        <span>行政療癒高效版 · 支援 Excel 貼上與大批量抽出</span>
+                        <span class="text-pink-400">♥</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右側狀態與重置控制 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 自動暫存提示標籤 -->
+                <div id="saveStatusBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-macaron-mintSoft text-emerald-800 text-xs font-medium border border-emerald-200/60 transition-all">
+                    <i class="fa-solid fa-cloud-check text-emerald-600"></i>
+                    <span id="saveStatusText">已自動暫存</span>
+                </div>
+
+                <!-- 重置按鈕群組 -->
+                <button onclick="openConfirmModal('resetResults')" class="px-3 py-1.5 rounded-xl bg-macaron-yellow/70 hover:bg-macaron-yellow text-amber-900 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 border border-amber-200/80" title="清除已抽出的結果，但保留名單與獎項設定">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="hidden md:inline">重置抽獎紀錄</span>
+                </button>
+                <button onclick="openConfirmModal('resetAll')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 border border-rose-200/80" title="清空所有名單、獎項與紀錄">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden md:inline">全部清空</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要左右並排雙欄工作區（768px 以上完全左右分割、獨立捲動） -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 relative z-10 md:min-h-0 md:overflow-hidden flex flex-col">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 md:min-h-0">
+            
+            <!-- 左側欄：名單管理與獎項設定 (佔 5 欄，內部獨立垂直捲動) -->
+            <div class="md:col-span-5 flex flex-col gap-4 md:h-full md:overflow-y-auto md:pr-1.5 pb-2">
+                
+                <!-- 區塊 1：參加者名單管理 -->
+                <section class="bg-white/95 rounded-2xl shadow-sm border border-sky-100 overflow-hidden shrink-0">
+                    <div class="bg-macaron-blue/50 px-4 py-2.5 border-b border-blue-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <!-- 可愛小筆記本 SVG 徽章 -->
+                            <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shadow-2xs border border-sky-100">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                    <rect x="5" y="3" width="14" height="18" rx="3" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.6"/>
+                                    <path d="M9 8H15M9 12H15M9 16H12" stroke="#0369A1" stroke-width="1.6" stroke-linecap="round"/>
+                                    <circle cx="5" cy="7" r="1.2" fill="#F472B6"/>
+                                    <circle cx="5" cy="12" r="1.2" fill="#FBBF24"/>
+                                    <circle cx="5" cy="17" r="1.2" fill="#34D399"/>
+                                </svg>
+                            </span>
+                            <h2 class="font-bold text-sm sm:text-base text-slate-800">1. 參加者名單</h2>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-medium">
+                            <span class="px-2 py-0.5 rounded-full bg-white text-slate-700 shadow-2xs">
+                                總計：<strong id="totalCountDisplay" class="text-sky-700">0</strong> 人
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full bg-white text-slate-700 shadow-2xs">
+                                可抽：<strong id="availableCountDisplay" class="text-emerald-600">0</strong> 人
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span>可直接從 Excel 複製貼上（一行一位，支援「班級 姓名」格式）</span>
+                        </div>
+
+                        <textarea id="participantsInput" rows="5" 
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-sm text-slate-700 focus:bg-white focus:border-sky-400 focus:ring-2 focus:ring-sky-100 outline-none transition-all leading-relaxed"
+                            placeholder="範例：&#10;一年甲班	王小明&#10;二年乙班	陳小華&#10;教務處	林老師&#10;（直接由 Excel 選取儲存格複製貼上即可）"></textarea>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="deduplicateParticipants()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-medium transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-filter text-sky-600"></i>
+                                    去除重複名單
+                                </button>
+                                <button onclick="fillSampleData()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 text-xs font-medium transition-colors">
+                                    載入範例名單
+                                </button>
+                            </div>
+                            <button onclick="clearParticipantsInput()" class="text-xs text-slate-400 hover:text-rose-500 transition-colors px-2 py-1">
+                                清空名單
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 區塊 2：獎項設定與規則 -->
+                <section class="bg-white/95 rounded-2xl shadow-sm border border-purple-100 overflow-hidden flex-1 flex flex-col min-h-[260px]">
+                    <div class="bg-macaron-purple/50 px-4 py-2.5 border-b border-purple-100 flex items-center justify-between shrink-0">
+                        <div class="flex items-center gap-2">
+                            <!-- 可愛蝴蝶結禮物盒 SVG 徽章 -->
+                            <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shadow-2xs border border-purple-100">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                    <rect x="4" y="9" width="16" height="11" rx="2.5" fill="#E9D5FF" stroke="#7E22CE" stroke-width="1.6"/>
+                                    <rect x="3" y="7" width="18" height="3.5" rx="1.5" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.6"/>
+                                    <path d="M12 7V20" stroke="#F472B6" stroke-width="2.2"/>
+                                    <path d="M12 7C12 7 8.5 3.5 7 5.5C5.5 7.5 12 7 12 7Z" fill="#F472B6" stroke="#DB2777" stroke-width="1.2"/>
+                                    <path d="M12 7C12 7 15.5 3.5 17 5.5C18.5 7.5 12 7 12 7Z" fill="#F472B6" stroke="#DB2777" stroke-width="1.2"/>
+                                </svg>
+                            </span>
+                            <h2 class="font-bold text-sm sm:text-base text-slate-800">2. 獎項與抽獎規則</h2>
+                        </div>
+                        <span class="text-xs font-medium text-purple-900 bg-white/80 px-2 py-0.5 rounded-full">
+                            共 <strong id="totalPrizesCount">0</strong> 項 / <strong id="totalQuotaCount">0</strong> 名額
+                        </span>
+                    </div>
+
+                    <div class="p-4 space-y-3.5 flex-1 flex flex-col min-h-0">
+                        <!-- 重複中獎規則切換 -->
+                        <div class="p-3 rounded-xl bg-macaron-bg border border-purple-100/80 flex flex-col xl:flex-row xl:items-center justify-between gap-2 shrink-0">
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                    <!-- 小愛心星星徽章 -->
+                                    <svg class="w-3.5 h-3.5 text-pink-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    重複中獎規則
+                                </div>
+                                <p id="ruleDescText" class="text-[11px] text-slate-500 mt-0.5">每位參加者最多只能中獎一次（抽中後自動移出名單）</p>
+                            </div>
+                            <div class="flex rounded-xl bg-slate-200/70 p-0.5 shrink-0 self-start xl:self-center">
+                                <button id="ruleNoRepeatBtn" onclick="setAllowRepeat(false)" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-white text-purple-700 shadow-xs">
+                                    不可重複
+                                </button>
+                                <button id="ruleAllowRepeatBtn" onclick="setAllowRepeat(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-800">
+                                    可重複中獎
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 新增獎項表單 -->
+                        <form id="addPrizeForm" onsubmit="handleAddPrize(event)" class="flex gap-2 shrink-0">
+                            <input type="text" id="newPrizeName" required placeholder="獎項名稱 (如：頭獎、禮券200元)" 
+                                class="flex-1 min-w-0 rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none">
+                            <input type="number" id="newPrizeQty" required min="1" max="5000" value="1" placeholder="名額" 
+                                class="w-16 sm:w-20 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm text-center focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none">
+                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-sm font-medium transition-colors shrink-0 shadow-2xs flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> 新增
+                            </button>
+                        </form>
+
+                        <!-- 獎項列表 -->
+                        <div id="prizesListContainer" class="space-y-2 flex-1 overflow-y-auto pr-1 min-h-[120px]">
+                            <!-- 由 JS 動態渲染 -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 右側欄：抽獎執行區與中獎名單明細 (佔 7 欄，上方精簡控制、下方獨立捲動明細) -->
+            <div class="md:col-span-7 flex flex-col gap-4 md:h-full md:overflow-hidden pb-2">
+                
+                <!-- 區塊 3：精簡橫向快速抽獎控制台 -->
+                <section class="bg-white/95 rounded-2xl shadow-sm border border-pink-100 overflow-hidden shrink-0">
+                    <div class="bg-macaron-pink/50 px-4 py-2.5 border-b border-pink-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <!-- 可愛魔法星星棒 SVG 徽章 -->
+                            <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shadow-2xs border border-pink-100">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                    <path d="M5 19L14 10" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round"/>
+                                    <path d="M15 4L16.3 7.7L20 9L16.3 10.3L15 14L13.7 10.3L10 9L13.7 7.7L15 4Z" fill="#FDE047" stroke="#EAB308" stroke-width="1.3" stroke-linejoin="round"/>
+                                    <circle cx="8" cy="6" r="1.2" fill="#F472B6"/>
+                                    <circle cx="19" cy="15" r="1.2" fill="#38BDF8"/>
+                                </svg>
+                            </span>
+                            <h2 class="font-bold text-sm sm:text-base text-slate-800">3. 執行抽獎</h2>
+                        </div>
+                        <span class="text-xs text-pink-900/80 font-medium flex items-center gap-1">
+                            <span>無過度動畫 · 點擊即抽出</span>
+                            <span class="text-amber-500">✦</span>
+                        </span>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                            <!-- 選擇獎項下拉選單 -->
+                            <div class="lg:col-span-6 space-y-1">
+                                <label for="activePrizeSelect" class="block text-xs font-bold text-slate-600">選擇要抽出的獎項：</label>
+                                <div class="relative">
+                                    <select id="activePrizeSelect" onchange="handlePrizeSelectionChange()" 
+                                        class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white px-3.5 py-2 pr-9 text-sm font-bold text-slate-800 focus:border-pink-400 focus:ring-2 focus:ring-pink-100 outline-none transition-all cursor-pointer">
+                                        <!-- 由 JS 動態填充 -->
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                                </div>
+                            </div>
+
+                            <!-- 抽獎操作按鈕 -->
+                            <div class="lg:col-span-6 flex gap-2">
+                                <button id="drawAllBtn" onclick="executeDraw('all')" 
+                                    class="flex-1 py-2 px-3.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed">
+                                    <i class="fa-solid fa-bolt"></i>
+                                    <span id="drawAllBtnText">一次抽出全部</span>
+                                </button>
+                                <button id="drawOneBtn" onclick="executeDraw('one')" 
+                                    class="py-2 px-3.5 rounded-xl bg-macaron-yellow hover:bg-amber-200 disabled:bg-slate-100 disabled:text-slate-400 text-amber-950 font-bold text-sm border border-amber-200/80 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:cursor-not-allowed" title="一次只抽出 1 位得獎者">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    <span>單抽 1 名</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 當前選擇獎項狀態條 -->
+                        <div id="activePrizeStatusBar" class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                            <!-- 由 JS 動態顯示 -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 區塊 4：中獎名單明細與匯出（填滿右欄剩餘高度並獨立捲動） -->
+                <section class="bg-white/95 rounded-2xl shadow-sm border border-emerald-100 overflow-hidden flex-1 flex flex-col min-h-[280px]">
+                    <div class="bg-macaron-mintSoft px-4 py-2.5 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <!-- 可愛閃亮小獎杯 SVG 徽章 -->
+                            <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shadow-2xs border border-emerald-100">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                    <path d="M7 4H17V10C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10V4Z" fill="#FDE047" stroke="#D97706" stroke-width="1.6"/>
+                                    <path d="M7 6H4.5C3.67157 6 3 6.67157 3 7.5C3 9.433 4.567 11 6.5 11H7" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M17 6H19.5C20.3284 6 21 6.67157 21 7.5C21 9.433 19.433 11 17.5 11H17" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M12 15V19M8.5 19H15.5" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"/>
+                                    <circle cx="12" cy="9" r="1.5" fill="#F472B6"/>
+                                </svg>
+                            </span>
+                            <h2 class="font-bold text-sm sm:text-base text-slate-800">4. 中獎名單明細</h2>
+                            <span id="totalWinnersBadge" class="px-2 py-0.5 rounded-full bg-white text-emerald-700 text-xs font-bold shadow-2xs">
+                                0 位得獎
+                            </span>
+                        </div>
+
+                        <!-- 匯出與複製功能按鈕 -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="copyResultsToClipboard()" class="px-3 py-1 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                一鍵複製結果
+                            </button>
+                            <button onclick="exportResultsToCSV()" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-csv"></i>
+                                匯出 CSV (Excel)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 中獎結果列表容器 -->
+                    <div id="resultsContainer" class="p-4 space-y-4 flex-1 overflow-y-auto">
+                        <!-- 由 JS 動態渲染 -->
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾說明（緊湊單行，保留最大工作區高度） -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-1.5 text-center text-[11px] text-slate-400 relative z-10 flex items-center justify-center gap-1.5 shrink-0">
+        <span class="text-pink-300">✿</span>
+        <span>校園活動獎項抽獎系統 · 祝您今日行政工作順心愉快，所有資料皆自動暫存於瀏覽器中。</span>
+        <span class="text-amber-300">✦</span>
+    </footer>
+
+    <!-- 編輯獎項彈窗 (Modal) -->
+    <div id="editPrizeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 animate-result-item">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800">編輯獎項設定</h3>
+                <button onclick="closeEditModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedPrize(event)" class="space-y-4">
+                <input type="hidden" id="editPrizeId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">獎項名稱</label>
+                    <input type="text" id="editPrizeNameInput" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">名額數量</label>
+                    <input type="number" id="editPrizeQtyInput" required min="1" max="5000" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none">
+                    <p id="editPrizeWarning" class="text-xs text-amber-600 mt-1 hidden"></p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 自訂確認對話框 (取代原生 confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 animate-result-item">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-800 mb-2">確認操作</h3>
+            <p id="confirmModalMessage" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">取消</button>
+                <button id="confirmModalActionBtn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold">確定執行</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 浮動通知提示 (Toast) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * 學校行政專用獎項抽獎系統 - 核心邏輯
+         */
+        const STORAGE_KEY = 'school_admin_lottery_state_v1';
+
+        // 預設初始狀態
+        let appState = {
+            participantsRaw: '',      // 原始貼上文字
+            participants: [],         // 解析後的參加者陣列 (字串陣列)
+            allowRepeat: false,       // 是否允許重複中獎
+            prizes: [                 // 獎項列表
+                { id: 'p1', name: '頭獎 - 禮券 500 元', quantity: 2 },
+                { id: 'p2', name: '貳獎 - 禮券 200 元', quantity: 5 },
+                { id: 'p3', name: '參加獎 - 精美文具組', quantity: 10 }
+            ],
+            activePrizeId: 'p1',      // 目前選中準備抽獎的獎項 ID
+            results: {}               // 中獎結果紀錄：{ [prizeId]: [ { id, name, timestamp } ] }
+        };
+
+        // DOM 元素快取
+        const participantsInput = document.getElementById('participantsInput');
+        const activePrizeSelect = document.getElementById('activePrizeSelect');
+
+        /**
+         * 初始化應用程式
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            
+            // 綁定名單輸入框即時解析與存檔
+            participantsInput.addEventListener('input', (e) => {
+                appState.participantsRaw = e.target.value;
+                appState.participants = parseParticipantsText(appState.participantsRaw);
+                saveStateToStorage();
+                renderAll();
+            });
+
+            renderAll();
+        });
+
+        /**
+         * 解析從 Excel 或純文字貼上的參加者名單
+         * 處理換行符號、Tab 分隔 (轉換為整齊空格)，並過濾空白行
+         */
+        function parseParticipantsText(rawText) {
+            if (!rawText || !rawText.trim()) return [];
+            return rawText
+                .split(/\r?\n/)
+                .map(line => {
+                    // 將 Excel 複製過來的 Tab (\t) 或連續空白整理為單一全形/半形空格，讓「班級 姓名」清晰易讀
+                    return line.replace(/\t+/g, ' ').replace(/\s+/g, ' ').trim();
+                })
+                .filter(line => line.length > 0);
+        }
+
+        /**
+         * 從 localStorage 載入狀態
+         */
+        function loadStateFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                    participantsInput.value = appState.participantsRaw || '';
+                    appState.participants = parseParticipantsText(appState.participantsRaw);
+                } else {
+                    // 首次開啟載入預設範例名單，方便行政人員立即體驗
+                    fillSampleData(true);
+                }
+            } catch (err) {
+                console.error('讀取暫存資料失敗:', err);
+            }
+        }
+
+        /**
+         * 儲存狀態至 localStorage 並更新頂部狀態標籤
+         */
+        let saveTimeout = null;
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                
+                const badge = document.getElementById('saveStatusBadge');
+                const text = document.getElementById('saveStatusText');
+                text.textContent = '儲存中...';
+                badge.classList.add('opacity-80');
+                
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    const now = new Date();
+                    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    text.textContent = `已自動暫存 (${timeStr})`;
+                    badge.classList.remove('opacity-80');
+                }, 300);
+            } catch (err) {
+                console.error('自動暫存失敗:', err);
+                showToast('自動暫存失敗，請檢查瀏覽器儲存空間', 'error');
+            }
+        }
+
+        /**
+         * 計算目前「可參與抽獎」的名單池
+         */
+        function getEligiblePool() {
+            if (appState.allowRepeat) {
+                return [...appState.participants];
+            }
+            // 若不可重複中獎，需排除所有已經在 results 中的名單
+            // 注意：若原名單中有同名同姓的兩個人，使用計數扣除法會比單純 Set 更精準！
+            const wonCounts = {};
+            Object.values(appState.results).forEach(winners => {
+                winners.forEach(w => {
+                    wonCounts[w.name] = (wonCounts[w.name] || 0) + 1;
+                });
+            });
+
+            const eligible = [];
+            const tempUsed = { ...wonCounts };
+            for (const person of appState.participants) {
+                if (tempUsed[person] && tempUsed[person] > 0) {
+                    tempUsed[person]--;
+                } else {
+                    eligible.push(person);
+                }
+            }
+            return eligible;
+        }
+
+        /**
+         * 去除重複名單功能
+         */
+        function deduplicateParticipants() {
+            const currentList = parseParticipantsText(participantsInput.value);
+            if (currentList.length === 0) {
+                showToast('目前沒有名單可整理', 'info');
+                return;
+            }
+            const uniqueList = Array.from(new Set(currentList));
+            const removedCount = currentList.length - uniqueList.length;
+
+            if (removedCount === 0) {
+                showToast('名單中沒有重複項目！', 'success');
+                return;
+            }
+
+            appState.participantsRaw = uniqueList.join('\n');
+            participantsInput.value = appState.participantsRaw;
+            appState.participants = uniqueList;
+            saveStateToStorage();
+            renderAll();
+            showToast(`已自動移除 ${removedCount} 筆重複名單`, 'success');
+        }
+
+        /**
+         * 載入學校行政範例名單
+         */
+        function fillSampleData(silent = false) {
+            const sample = [
+                '一年甲班\t王小明', '一年甲班\t陳怡君', '一年乙班\t林志豪', '一年乙班\t張雅婷',
+                '二年甲班\t李宗翰', '二年甲班\t黃詩涵', '二年乙班\t吳冠宇', '二年乙班\t蔡佳穎',
+                '三年甲班\t劉俊宏', '三年甲班\t楊淑芬', '三年乙班\t許家豪', '三年乙班\t鄭惠如',
+                '四年甲班\t謝承恩', '四年甲班\t郭佩珊', '四年乙班\t洪柏翰', '四年乙班\t曾雅筑',
+                '五年甲班\t邱建宏', '五年甲班\t廖婉婷', '五年乙班\t徐子翔', '五年乙班\t周欣怡',
+                '六年甲班\t葉宇轩', '六年甲班\t莊雅雯', '六年乙班\t呂承翰', '六年乙班\t蘇怡萍'
+            ].join('\n');
+
+            appState.participantsRaw = sample;
+            participantsInput.value = sample;
+            appState.participants = parseParticipantsText(sample);
+            saveStateToStorage();
+            renderAll();
+            if (!silent) showToast('已載入 24 筆範例學生名單', 'success');
+        }
+
+        /**
+         * 清空名單輸入框
+         */
+        function clearParticipantsInput() {
+            appState.participantsRaw = '';
+            participantsInput.value = '';
+            appState.participants = [];
+            saveStateToStorage();
+            renderAll();
+            showToast('已清空參加者名單', 'info');
+        }
+
+        /**
+         * 設定是否允許重複中獎
+         */
+        function setAllowRepeat(allow) {
+            appState.allowRepeat = allow;
+            saveStateToStorage();
+            renderAll();
+            showToast(allow ? '已切換為：可重複中獎' : '已切換為：不可重複中獎', 'info');
+        }
+
+        /**
+         * 新增獎項
+         */
+        function handleAddPrize(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('newPrizeName');
+            const qtyInput = document.getElementById('newPrizeQty');
+            
+            const name = nameInput.value.trim();
+            const quantity = parseInt(qtyInput.value, 10);
+
+            if (!name || isNaN(quantity) || quantity < 1) return;
+
+            const newId = 'prize_' + Date.now();
+            appState.prizes.push({ id: newId, name, quantity });
+            
+            // 若目前沒有選中任何獎項，自動選中剛新增的獎項
+            if (!appState.activePrizeId || !appState.prizes.some(p => p.id === appState.activePrizeId)) {
+                appState.activePrizeId = newId;
+            }
+
+            nameInput.value = '';
+            qtyInput.value = '1';
+            
+            saveStateToStorage();
+            renderAll();
+            showToast(`已新增獎項「${name}」`, 'success');
+        }
+
+        /**
+         * 刪除獎項
+         */
+        function deletePrize(prizeId) {
+            appState.prizes = appState.prizes.filter(p => p.id !== prizeId);
+            delete appState.results[prizeId];
+            
+            if (appState.activePrizeId === prizeId) {
+                appState.activePrizeId = appState.prizes.length > 0 ? appState.prizes[0].id : '';
+            }
+            
+            saveStateToStorage();
+            renderAll();
+            showToast('已刪除該獎項', 'info');
+        }
+
+        /**
+         * 開啟編輯獎項彈窗
+         */
+        function openEditModal(prizeId) {
+            const prize = appState.prizes.find(p => p.id === prizeId);
+            if (!prize) return;
+
+            const currentWinnersCount = (appState.results[prizeId] || []).length;
+            document.getElementById('editPrizeId').value = prize.id;
+            document.getElementById('editPrizeNameInput').value = prize.name;
+            document.getElementById('editPrizeQtyInput').value = prize.quantity;
+            
+            const warningEl = document.getElementById('editPrizeWarning');
+            if (currentWinnersCount > 0) {
+                warningEl.textContent = `提示：此獎項目前已抽出 ${currentWinnersCount} 人。`;
+                warningEl.classList.remove('hidden');
+            } else {
+                warningEl.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('editPrizeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editPrizeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveEditedPrize(e) {
+            e.preventDefault();
+            const id = document.getElementById('editPrizeId').value;
+            const name = document.getElementById('editPrizeNameInput').value.trim();
+            const quantity = parseInt(document.getElementById('editPrizeQtyInput').value, 10);
+
+            const prize = appState.prizes.find(p => p.id === id);
+            if (prize && name && quantity >= 1) {
+                prize.name = name;
+                prize.quantity = quantity;
+                saveStateToStorage();
+                renderAll();
+                closeEditModal();
+                showToast('獎項設定已更新', 'success');
+            }
+        }
+
+        /**
+         * 切換目前準備抽出的獎項
+         */
+        function handlePrizeSelectionChange() {
+            appState.activePrizeId = activePrizeSelect.value;
+            saveStateToStorage();
+            renderDrawControls();
+        }
+
+        /**
+         * 執行抽獎核心函式 (支援 'all' 一次抽出剩餘全部名額，或 'one' 單抽 1 名)
+         * 使用 Fisher-Yates 洗牌演算法確保完全公平隨機
+         */
+        function executeDraw(mode) {
+            const prize = appState.prizes.find(p => p.id === appState.activePrizeId);
+            if (!prize) {
+                showToast('請先新增並選擇一個獎項！', 'error');
+                return;
+            }
+
+            if (!appState.results[prize.id]) {
+                appState.results[prize.id] = [];
+            }
+
+            const currentWinners = appState.results[prize.id];
+            const remainingSlots = prize.quantity - currentWinners.length;
+
+            if (remainingSlots <= 0) {
+                showToast(`「${prize.name}」名額已全部抽完！`, 'info');
+                return;
+            }
+
+            const eligiblePool = getEligiblePool();
+            if (eligiblePool.length === 0) {
+                showToast('沒有足夠的可抽名單！請檢查參加者名單或重複中獎規則。', 'error');
+                return;
+            }
+
+            // 決定本次要抽出的人數
+            const targetDrawCount = mode === 'all' ? remainingSlots : 1;
+            const actualDrawCount = Math.min(targetDrawCount, eligiblePool.length);
+
+            // Fisher-Yates 隨機抽樣
+            const poolCopy = [...eligiblePool];
+            const newlyDrawn = [];
+            const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+
+            for (let i = 0; i < actualDrawCount; i++) {
+                const randomIndex = Math.floor(Math.random() * (poolCopy.length - i)) + i;
+                // 交換元素
+                const temp = poolCopy[i];
+                poolCopy[i] = poolCopy[randomIndex];
+                poolCopy[randomIndex] = temp;
+
+                newlyDrawn.push({
+                    id: 'win_' + Date.now() + '_' + i + '_' + Math.random().toString(36).substr(2, 4),
+                    name: poolCopy[i],
+                    timestamp: nowStr
+                });
+            }
+
+            // 寫入結果
+            appState.results[prize.id].push(...newlyDrawn);
+            saveStateToStorage();
+            renderAll();
+
+            // 提示訊息
+            if (actualDrawCount < targetDrawCount) {
+                showToast(`已抽出 ${actualDrawCount} 位得獎者（可抽名單已全數抽完）`, 'info');
+            } else {
+                showToast(`已為「${prize.name}」抽出 ${actualDrawCount} 位得獎者！`, 'success');
+            }
+
+            // 自動捲動至該獎項結果區塊，方便檢視
+            const resultCard = document.getElementById(`result-card-${prize.id}`);
+            if (resultCard) {
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        /**
+         * 單一得獎者「重抽（遞補）」功能
+         * 當某得獎者棄權或資格不符時，將其移除並立即從剩餘名單中抽出一員遞補
+         */
+        function redrawSingleWinner(prizeId, winnerId) {
+            const winnersList = appState.results[prizeId];
+            if (!winnersList) return;
+
+            const targetIndex = winnersList.findIndex(w => w.id === winnerId);
+            if (targetIndex === -1) return;
+
+            const removedPerson = winnersList[targetIndex];
+
+            // 取得目前可抽名單 (在不可重複模式下，為避免剛被移除的人馬上又被抽回來，暫時先不放回池中)
+            const eligiblePool = getEligiblePool();
+
+            if (eligiblePool.length === 0) {
+                showToast('目前名單中已無其他候補人員可進行遞補重抽！', 'error');
+                return;
+            }
+
+            // 隨機挑選 1 名遞補人員
+            const randomIndex = Math.floor(Math.random() * eligiblePool.length);
+            const replacementName = eligiblePool[randomIndex];
+            const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+
+            // 原地替換該筆得獎紀錄，保持序號位置不變
+            winnersList[targetIndex] = {
+                id: 'win_' + Date.now() + '_sub',
+                name: replacementName,
+                timestamp: nowStr,
+                isReplacement: true
+            };
+
+            saveStateToStorage();
+            renderAll();
+            showToast(`已將「${removedPerson.name}」替換為遞補者「${replacementName}」`, 'success');
+        }
+
+        /**
+         * 一鍵複製格式化中獎結果至剪貼簿 (使用 document.execCommand 確保相容性)
+         */
+        function copyResultsToClipboard() {
+            const totalWinners = getTotalWinnersCount();
+            if (totalWinners === 0) {
+                showToast('目前尚無任何中獎紀錄可複製', 'info');
+                return;
+            }
+
+            let lines = [];
+            lines.push(`【活動抽獎中獎名單】`);
+            lines.push(`產出時間：${new Date().toLocaleString('zh-TW', { hour12: false })}`);
+            lines.push(`--------------------------------`);
+
+            appState.prizes.forEach(prize => {
+                const winners = appState.results[prize.id] || [];
+                lines.push(`\n◆ ${prize.name}（共 ${winners.length} / ${prize.quantity} 名）`);
+                if (winners.length === 0) {
+                    lines.push(`  (尚未抽出)`);
+                } else {
+                    winners.forEach((w, idx) => {
+                        lines.push(`  ${idx + 1}. ${w.name}`);
+                    });
+                }
+            });
+
+            const formattedText = lines.join('\n');
+
+            // 使用隱藏 textarea 配合 execCommand('copy')
+            const textArea = document.createElement('textarea');
+            textArea.value = formattedText;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('中獎名單已複製到剪貼簿，可直接貼上使用！', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字複製', 'error');
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+
+        /**
+         * 匯出 CSV 檔案 (包含 UTF-8 BOM 確保 Excel 開啟繁體中文不亂碼)
+         */
+        function exportResultsToCSV() {
+            const totalWinners = getTotalWinnersCount();
+            if (totalWinners === 0) {
+                showToast('目前尚無任何中獎紀錄可匯出', 'info');
+                return;
+            }
+
+            // CSV 標題列
+            const csvRows = [
+                ['獎項名稱', '獎項序號', '得獎者資訊', '抽出時間', '備註']
+            ];
+
+            appState.prizes.forEach(prize => {
+                const winners = appState.results[prize.id] || [];
+                winners.forEach((w, index) => {
+                    csvRows.push([
+                        escapeCSV(prize.name),
+                        index + 1,
+                        escapeCSV(w.name),
+                        escapeCSV(w.timestamp || ''),
+                        w.isReplacement ? '遞補重抽' : ''
+                    ]);
+                });
+            });
+
+            const csvContent = csvRows.map(row => row.join(',')).join('\r\n');
+            // 加入 UTF-8 BOM (\uFEFF)
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+            link.href = url;
+            link.setAttribute('download', `校園活動中獎名單_${dateStr}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('已成功匯出 Excel 相容 CSV 檔案！', 'success');
+        }
+
+        function escapeCSV(val) {
+            const str = String(val ?? '');
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        }
+
+        /**
+         * 確認重置對話框邏輯
+         */
+        let pendingResetType = null;
+        function openConfirmModal(type) {
+            pendingResetType = type;
+            const titleEl = document.getElementById('confirmModalTitle');
+            const msgEl = document.getElementById('confirmModalMessage');
+            const actionBtn = document.getElementById('confirmModalActionBtn');
+
+            if (type === 'resetResults') {
+                titleEl.textContent = '重置抽獎紀錄？';
+                msgEl.textContent = '這將會清除目前所有已抽出的得獎名單，但會完整保留您的「參加者名單」與「獎項設定」，方便重新進行新一輪抽獎。';
+                actionBtn.onclick = () => {
+                    appState.results = {};
+                    saveStateToStorage();
+                    renderAll();
+                    closeConfirmModal();
+                    showToast('已重置所有抽獎紀錄', 'info');
+                };
+            } else if (type === 'resetAll') {
+                titleEl.textContent = '全部清空重置？';
+                msgEl.textContent = '警告：這將會清空所有參加者名單、獎項設定與抽獎結果，恢復為空白狀態，且無法復原。';
+                actionBtn.onclick = () => {
+                    appState = {
+                        participantsRaw: '',
+                        participants: [],
+                        allowRepeat: false,
+                        prizes: [],
+                        activePrizeId: '',
+                        results: {}
+                    };
+                    participantsInput.value = '';
+                    saveStateToStorage();
+                    renderAll();
+                    closeConfirmModal();
+                    showToast('已清空所有資料', 'info');
+                };
+            }
+
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * 輔助計算函式
+         */
+        function getTotalWinnersCount() {
+            return Object.values(appState.results).reduce((sum, arr) => sum + arr.length, 0);
+        }
+
+        /**
+         * 全面更新介面渲染
+         */
+        function renderAll() {
+            renderStatsAndRules();
+            renderPrizesList();
+            renderDrawControls();
+            renderResultsList();
+        }
+
+        /**
+         * 渲染人數統計與重複規則開關狀態
+         */
+        function renderStatsAndRules() {
+            const total = appState.participants.length;
+            const eligible = getEligiblePool().length;
+
+            document.getElementById('totalCountDisplay').textContent = total;
+            document.getElementById('availableCountDisplay').textContent = eligible;
+
+            // 重複規則按鈕樣式
+            const noRepeatBtn = document.getElementById('ruleNoRepeatBtn');
+            const allowRepeatBtn = document.getElementById('ruleAllowRepeatBtn');
+            const descText = document.getElementById('ruleDescText');
+
+            if (!appState.allowRepeat) {
+                noRepeatBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-purple-700 shadow-xs';
+                allowRepeatBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-800';
+                descText.textContent = '每位參加者最多只能中獎一次（抽中後自動移出名單）';
+            } else {
+                allowRepeatBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-purple-700 shadow-xs';
+                noRepeatBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-800';
+                descText.textContent = '允許重複中獎（抽中後仍保留在名單池中參與後續抽獎）';
+            }
+        }
+
+        /**
+         * 渲染左側獎項設定列表
+         */
+        function renderPrizesList() {
+            const container = document.getElementById('prizesListContainer');
+            const totalPrizes = appState.prizes.length;
+            const totalQuota = appState.prizes.reduce((sum, p) => sum + p.quantity, 0);
+
+            document.getElementById('totalPrizesCount').textContent = totalPrizes;
+            document.getElementById('totalQuotaCount').textContent = totalQuota;
+
+            if (totalPrizes === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 px-4 rounded-xl border border-dashed border-slate-200 text-slate-400 text-xs">
+                        尚未設定任何獎項，請於上方輸入獎項名稱與名額新增。
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.prizes.map((prize, idx) => {
+                const wonCount = (appState.results[prize.id] || []).length;
+                const isDone = wonCount >= prize.quantity;
+                const isSelected = prize.id === appState.activePrizeId;
+
+                return `
+                    <div onclick="selectPrizeFromList('${prize.id}')" 
+                        class="group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${isSelected ? 'bg-purple-50/70 border-purple-300 shadow-2xs' : 'bg-slate-50/60 hover:bg-white border-slate-200/80'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-600 border border-slate-200'}">
+                                ${isDone ? '<i class="fa-solid fa-check"></i>' : idx + 1}
+                            </span>
+                            <div class="truncate">
+                                <div class="text-sm font-bold text-slate-800 truncate">${escapeHTML(prize.name)}</div>
+                                <div class="text-xs text-slate-500">
+                                    進度：<span class="${isDone ? 'text-emerald-600 font-bold' : 'text-purple-600 font-medium'}">${wonCount} / ${prize.quantity}</span> 名
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1 shrink-0 ml-2" onclick="event.stopPropagation()">
+                            <button onclick="openEditModal('${prize.id}')" class="w-7 h-7 rounded-lg hover:bg-purple-100 text-slate-400 hover:text-purple-700 flex items-center justify-center transition-colors" title="編輯獎項">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="deletePrize('${prize.id}')" class="w-7 h-7 rounded-lg hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors" title="刪除獎項">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectPrizeFromList(prizeId) {
+            appState.activePrizeId = prizeId;
+            saveStateToStorage();
+            renderAll();
+        }
+
+        /**
+         * 渲染右側抽獎控制台狀態
+         */
+        function renderDrawControls() {
+            const drawAllBtn = document.getElementById('drawAllBtn');
+            const drawAllBtnText = document.getElementById('drawAllBtnText');
+            const drawOneBtn = document.getElementById('drawOneBtn');
+            const statusBar = document.getElementById('activePrizeStatusBar');
+
+            // 更新下拉選單
+            if (appState.prizes.length === 0) {
+                activePrizeSelect.innerHTML = `<option value="">-- 請先於左側新增獎項 --</option>`;
+                drawAllBtn.disabled = true;
+                drawOneBtn.disabled = true;
+                drawAllBtnText.textContent = '一次抽出全部';
+                statusBar.innerHTML = `<span class="text-slate-400">請先設定參加者名單與獎項後開始抽獎。</span>`;
+                return;
+            }
+
+            // 確保 activePrizeId 有效
+            if (!appState.prizes.some(p => p.id === appState.activePrizeId)) {
+                appState.activePrizeId = appState.prizes[0].id;
+            }
+
+            activePrizeSelect.innerHTML = appState.prizes.map(p => {
+                const won = (appState.results[p.id] || []).length;
+                const rem = Math.max(0, p.quantity - won);
+                const statusTag = rem === 0 ? ' (已抽完)' : ` (剩 ${rem} 名)`;
+                return `<option value="${p.id}" ${p.id === appState.activePrizeId ? 'selected' : ''}>${escapeHTML(p.name)}${statusTag}</option>`;
+            }).join('');
+
+            const currentPrize = appState.prizes.find(p => p.id === appState.activePrizeId);
+            const wonCount = (appState.results[currentPrize.id] || []).length;
+            const remaining = Math.max(0, currentPrize.quantity - wonCount);
+            const eligibleCount = getEligiblePool().length;
+
+            if (remaining === 0) {
+                drawAllBtn.disabled = true;
+                drawOneBtn.disabled = true;
+                drawAllBtnText.textContent = '名額已滿';
+                statusBar.innerHTML = `
+                    <span class="text-emerald-600 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i> 「${escapeHTML(currentPrize.name)}」已全數抽出完畢！
+                    </span>
+                    <span>若需增加名額，可點擊左側獎項旁的編輯按鈕調整。</span>
+                `;
+            } else if (eligibleCount === 0) {
+                drawAllBtn.disabled = true;
+                drawOneBtn.disabled = true;
+                drawAllBtnText.textContent = `一次抽出 (${remaining} 名)`;
+                statusBar.innerHTML = `
+                    <span class="text-rose-500 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i> 目前可抽名單為 0 人，無法繼續抽獎。
+                    </span>
+                    <span>請補充名單或開啟「可重複中獎」。</span>
+                `;
+            } else {
+                drawAllBtn.disabled = false;
+                drawOneBtn.disabled = false;
+                const willDraw = Math.min(remaining, eligibleCount);
+                drawAllBtnText.textContent = `一次抽出 (${willDraw} 名)`;
+                statusBar.innerHTML = `
+                    <div>
+                        本獎項設定 <strong class="text-slate-800">${currentPrize.quantity}</strong> 名，
+                        已抽出 <strong class="text-pink-600">${wonCount}</strong> 名，
+                        尚餘 <strong class="text-amber-600">${remaining}</strong> 名待抽。
+                    </div>
+                    <div>
+                        目前名單池可抽：<strong class="text-emerald-600">${eligibleCount}</strong> 人
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * 渲染中獎名單明細
+         */
+        function renderResultsList() {
+            const container = document.getElementById('resultsContainer');
+            const totalWinners = getTotalWinnersCount();
+            document.getElementById('totalWinnersBadge').textContent = `${totalWinners} 位得獎`;
+
+            if (appState.prizes.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-14 text-center text-slate-400">
+                        <!-- 抱著抽獎箱的幸運小熊 SVG 插畫 -->
+                        <svg class="w-28 h-28 mb-3 animate-float-slow" viewBox="0 0 120 120" fill="none">
+                            <!-- 背景柔光圓圈 -->
+                            <circle cx="60" cy="62" r="46" fill="#FFF1F2"/>
+                            <circle cx="24" cy="34" r="3" fill="#FDE047"/>
+                            <circle cx="96" cy="38" r="2.5" fill="#7DD3FC"/>
+                            <path d="M92 22L93.5 26L97.5 27.5L93.5 29L92 33L90.5 29L86.5 27.5L90.5 26L92 22Z" fill="#F472B6"/>
+                            <!-- 小熊耳朵 -->
+                            <circle cx="40" cy="32" r="9" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                            <circle cx="40" cy="32" r="4.5" fill="#FDBA74"/>
+                            <circle cx="80" cy="32" r="9" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                            <circle cx="80" cy="32" r="4.5" fill="#FDBA74"/>
+                            <!-- 小熊頭 -->
+                            <ellipse cx="60" cy="48" rx="23" ry="19" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                            <!-- 腮紅與眼睛 -->
+                            <ellipse cx="46" cy="52" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.75"/>
+                            <ellipse cx="74" cy="52" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.75"/>
+                            <circle cx="51" cy="46" r="2.5" fill="#451A03"/>
+                            <circle cx="51.8" cy="45.2" r="0.8" fill="#FFFFFF"/>
+                            <circle cx="69" cy="46" r="2.5" fill="#451A03"/>
+                            <circle cx="69.8" cy="45.2" r="0.8" fill="#FFFFFF"/>
+                            <ellipse cx="60" cy="53" rx="6.5" ry="4.8" fill="#FFFFFF"/>
+                            <ellipse cx="60" cy="51.2" rx="2.5" ry="1.8" fill="#78350F"/>
+                            <path d="M57 54.5Q60 57 63 54.5" stroke="#78350F" stroke-width="1.6" stroke-linecap="round"/>
+                            <!-- 懷裡的馬卡龍幸運抽獎箱 -->
+                            <rect x="36" y="64" width="48" height="34" rx="7" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+                            <rect x="48" y="64" width="24" height="5" rx="2" fill="#0369A1"/>
+                            <!-- 抽獎箱上的小星星與小熊手掌 -->
+                            <path d="M60 74L62 79L67 80L63 83.5L64 88.5L60 86L56 88.5L57 83.5L53 80L58 79L60 74Z" fill="#FDE047" stroke="#EAB308" stroke-width="1.2"/>
+                            <ellipse cx="36" cy="78" rx="6" ry="5" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                            <ellipse cx="84" cy="78" rx="6" ry="5" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                        </svg>
+                        <p class="text-sm font-bold text-slate-600">深呼吸～準備好為大家帶來好運囉！</p>
+                        <p class="text-xs text-slate-400 mt-1">請先於左側新增獎項並貼上參加者名單</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 馬卡龍卡片邊框與標籤色系輪替
+            const cardThemes = [
+                { bg: 'bg-pink-50/40', border: 'border-pink-200/80', badge: 'bg-macaron-pink text-pink-900', icon: '✿' },
+                { bg: 'bg-amber-50/40', border: 'border-amber-200/80', badge: 'bg-macaron-yellow text-amber-900', icon: '★' },
+                { bg: 'bg-sky-50/40', border: 'border-sky-200/80', badge: 'bg-macaron-blue text-sky-900', icon: '☁' },
+                { bg: 'bg-purple-50/40', border: 'border-purple-200/80', badge: 'bg-macaron-purple text-purple-900', icon: '✦' }
+            ];
+
+            container.innerHTML = appState.prizes.map((prize, idx) => {
+                const winners = appState.results[prize.id] || [];
+                const theme = cardThemes[idx % cardThemes.length];
+
+                return `
+                    <div id="result-card-${prize.id}" class="rounded-2xl border ${theme.border} ${theme.bg} p-4 transition-all">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${theme.badge} inline-flex items-center gap-1">
+                                    <span>${theme.icon}</span>
+                                    <span>${escapeHTML(prize.name)}</span>
+                                </span>
+                                <span class="text-xs font-medium text-slate-500">
+                                    已抽出 ${winners.length} / ${prize.quantity} 名
+                                </span>
+                            </div>
+                            ${winners.length < prize.quantity ? `
+                                <button onclick="quickDrawForPrize('${prize.id}')" class="text-xs font-bold text-pink-600 hover:text-pink-700 hover:underline flex items-center gap-1">
+                                    <i class="fa-solid fa-bolt"></i> 抽此獎項
+                                </button>
+                            ` : `
+                                <span class="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                                    <i class="fa-solid fa-check-circle"></i> 已抽完
+                                </span>
+                            `}
+                        </div>
+
+                        ${winners.length === 0 ? `
+                            <div class="py-5 px-3 text-center bg-white/75 rounded-xl border border-dashed border-slate-200/90 flex flex-col items-center justify-center gap-1.5">
+                                <!-- 迷你可愛貓爪/小花待機圖示 -->
+                                <svg class="w-8 h-8 text-pink-300" viewBox="0 0 32 32" fill="currentColor">
+                                    <circle cx="16" cy="19" r="5.5"/>
+                                    <circle cx="9.5" cy="13" r="2.5"/>
+                                    <circle cx="13.8" cy="10" r="2.5"/>
+                                    <circle cx="18.2" cy="10" r="2.5"/>
+                                    <circle cx="22.5" cy="13" r="2.5"/>
+                                </svg>
+                                <span class="text-xs font-medium text-slate-400">幸運名額等待開獎中～點擊上方按鈕抽出得獎者！</span>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                                ${winners.map((w, wIdx) => `
+                                    <div class="animate-result-item bg-white rounded-xl px-3 py-2.5 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-2 group hover:border-pink-200 transition-all">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            ${wIdx === 0 ? `
+                                                <!-- 第一位得獎者附帶可愛小皇冠徽章 -->
+                                                <span class="w-5 h-5 rounded-md bg-amber-100 text-amber-600 text-[10px] font-bold flex items-center justify-center shrink-0" title="第 1 位抽出">
+                                                    <i class="fa-solid fa-crown"></i>
+                                                </span>
+                                            ` : `
+                                                <span class="w-5 h-5 rounded-md bg-pink-50 text-pink-600 text-[11px] font-bold flex items-center justify-center shrink-0">
+                                                    ${wIdx + 1}
+                                                </span>
+                                            `}
+                                            <div class="truncate">
+                                                <div class="text-sm font-bold text-slate-800 truncate flex items-center gap-1" title="${escapeHTML(w.name)}">
+                                                    <span class="truncate">${escapeHTML(w.name)}</span>
+                                                </div>
+                                                ${w.isReplacement ? `<span class="text-[10px] text-amber-600 font-medium inline-flex items-center gap-0.5 leading-none mt-0.5"><span>✿</span>已遞補</span>` : ''}
+                                            </div>
+                                        </div>
+                                        <button onclick="redrawSingleWinner('${prize.id}', '${w.id}')" 
+                                            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-500 hover:text-amber-800 text-[11px] font-medium transition-colors shrink-0 flex items-center gap-1" 
+                                            title="若此員棄權或資格不符，點擊立即重抽一名遞補">
+                                            <i class="fa-solid fa-rotate"></i>
+                                            <span>重抽</span>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function quickDrawForPrize(prizeId) {
+            appState.activePrizeId = prizeId;
+            executeDraw('all');
+        }
+
+        /**
+         * 顯示右下角輕量通知訊息 (Toast)
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium animate-result-item ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info}"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        /**
+         * XSS 防護跳脫函式
+         */
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
